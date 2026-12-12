@@ -17,6 +17,8 @@ together.
 | What can a farmer do after an order is placed? | [State chart](../images/06_State_Chart_Diagram.png) | [OrderStatus](https://github.com/ysathyasai/Java_CBP/blob/30993ddbbdc8d2f9edebed20ac44ace41cb3cb69/src/yieldgrid/model/OrderStatus.java) lists the states; [OrderService](https://github.com/ysathyasai/Java_CBP/blob/30993ddbbdc8d2f9edebed20ac44ace41cb3cb69/src/yieldgrid/service/OrderService.java) handles status updates. Read the code for the allowed transitions rather than treating a diagram arrow as a promise. |
 | What runs on the client and what stores data? | [Deployment](../images/08_Deployment_Diagram.png) | [DBConnection](https://github.com/ysathyasai/Java_CBP/blob/30993ddbbdc8d2f9edebed20ac44ace41cb3cb69/src/yieldgrid/database/DBConnection.java) establishes the JDBC connection and initializes tables. The deployment diagram describes a topology, not a hosted service. |
 
+For the seven design transitions in text form, see the [order lifecycle map](order-lifecycle.md).
+
 These are reading links, not a claim that every model element matches the
 implementation. The diagrams describe a design snapshot. For example, the
 linked checkout implementation can batch several farmer orders in one
