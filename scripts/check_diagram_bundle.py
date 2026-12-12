@@ -30,20 +30,52 @@ def read_asset(path):
     return data
 
 
-def valid_model(data, diagram_type):
+def model_issues(data, diagram_type):
     root = json.loads(data)
     if not isinstance(root, dict) or root.get("_type") != "Project":
-        return False
+        return ["expected a StarUML Project"]
     nodes = [root]
+    seen, references = set(), set()
+    duplicates = malformed_ids = malformed_refs = 0
+    found_diagram = False
     while nodes:
         node = nodes.pop()
         if isinstance(node, dict):
-            if node.get("_type") == diagram_type:
-                return True
+            found_diagram |= node.get("_type") == diagram_type
+            if "_id" in node:
+                identifier = node["_id"]
+                if not isinstance(identifier, str) or not identifier.strip():
+                    malformed_ids += 1
+                else:
+                    duplicates += int(identifier in seen)
+                    seen.add(identifier)
+            if "$ref" in node:
+                target = node["$ref"]
+                if not isinstance(target, str) or not target.strip():
+                    malformed_refs += 1
+                else:
+                    references.add(target)
             nodes.extend(node.values())
         elif isinstance(node, list):
             nodes.extend(node)
-    return False
+
+    unresolved = references - seen
+    problems = []
+    if not found_diagram:
+        problems.append(f"expected diagram type {diagram_type}")
+    for total, label in (
+        (duplicates, "duplicate object IDs"),
+        (malformed_ids, "malformed object IDs"),
+        (malformed_refs, "malformed internal references"),
+        (len(unresolved), "unresolved reference targets"),
+    ):
+        if total:
+            problems.append(f"{total} {label}")
+    return problems
+
+
+def valid_model(data, diagram_type):
+    return not model_issues(data, diagram_type)
 
 
 def valid_png(data):
@@ -77,14 +109,15 @@ def valid_png(data):
 def check_pairs(root):
     errors = []
     for stem, kind in DIAGRAMS.items():
-        items = [
-            (f"diagrams/{stem}.mdj", lambda data: valid_model(data, kind), f"expected a StarUML Project with {kind}"),
-            (f"images/{stem}.png", valid_png, "invalid or incomplete PNG container"),
-        ]
-        for path, validator, message in items:
+        model = f"diagrams/{stem}.mdj"
+        png = f"images/{stem}.png"
+        for path in (model, png):
             try:
-                if not validator(read_asset(root / path)):
-                    errors.append(f"{path}: {message}")
+                data = read_asset(root / path)
+                if path == model:
+                    errors.extend(f"{path}: {issue}" for issue in model_issues(data, kind))
+                elif not valid_png(data):
+                    errors.append(f"{path}: invalid or incomplete PNG container")
             except FileNotFoundError:
                 errors.append(f"{path}: missing")
             except (UnicodeError, json.JSONDecodeError, RecursionError):

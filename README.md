@@ -62,7 +62,10 @@ python3 -B -m unittest discover -s tests -v
 ```
 
 The check confirms that all eight editable files contain the matching StarUML
-diagram type and that each corresponding PNG has valid container checksums.
+diagram type, object IDs are well-formed and unique, and internal references
+resolve. It also checks PNG container checksums. Diagnostics name the file and
+count the problems without printing the model contents.
+
 It does not render the diagrams, check UML semantics, or compare the PNG with
 the editable model. Re-export the preview in StarUML after a design change.
 
