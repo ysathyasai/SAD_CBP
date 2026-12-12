@@ -50,6 +50,20 @@ Open a PNG preview or download the matching `.mdj` file to view and edit it in S
 2. Select **File → Open...** and choose a `.mdj` file from the `diagrams/` folder.
 3. Edit the diagram in StarUML. The corresponding PNG previews are stored in `images/`.
 
+## Verify the diagram bundle
+
+Run from the repository root with Python 3; no packages or StarUML installation are needed for the checks:
+
+```sh
+python3 -B scripts/check_diagram_bundle.py
+python3 -B -m unittest discover -s tests -v
+```
+
+The check confirms that all eight editable files contain the matching StarUML
+diagram type and that each corresponding PNG has valid container checksums.
+It does not render the diagrams, check UML semantics, or compare the PNG with
+the editable model. Re-export the preview in StarUML after a design change.
+
 ## Visual design palette
 
 The diagrams use a consistent palette:
