@@ -4,6 +4,8 @@ This repository contains the system analysis and design deliverables for YieldGr
 
 Use the [diagram-to-code walkthrough](docs/implementation-guide.md) to trace a checkout into the separate Java Swing/MySQL application. This repository contains design files only.
 
+For a text introduction to the UI, open the [prototype tour](docs/prototype-tour.md).
+
 ## Repository contents
 
 ```text
