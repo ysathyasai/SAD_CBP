@@ -31,6 +31,14 @@ Use the [diagram-to-code walkthrough](docs/implementation-guide.md) to trace a c
     └── prototype_images/      # Application prototype screenshots
 ```
 
+## Presentation
+
+Download the [YieldGrid presentation](YieldGrid_CBP_Presentation.pptx) to open
+the original 12-slide PowerPoint deck. Run
+`python3 -B scripts/check_presentation.py` to confirm its package and slide
+links are intact without opening the deck. The check verifies the file
+structure, not slide content, rendering, or design accuracy.
+
 ## UML diagrams
 
 Open a PNG preview or download the matching `.mdj` file to view and edit it in StarUML.
