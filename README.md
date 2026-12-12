@@ -2,6 +2,8 @@
 
 This repository contains the system analysis and design deliverables for YieldGrid, a farm-to-retail inventory management application. It includes eight StarUML diagrams, PNG previews, prototype screenshots, and a presentation.
 
+Use the [diagram-to-code walkthrough](docs/implementation-guide.md) to trace a checkout into the separate Java Swing/MySQL application. This repository contains design files only.
+
 ## Repository contents
 
 ```text
