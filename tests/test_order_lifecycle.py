@@ -48,3 +48,21 @@ class OrderLifecycleExport(unittest.TestCase):
             self.assertEqual(page.read_text(encoding="utf-8"),
                              (ROOT / "docs/order-lifecycle.md").read_text(encoding="utf-8"))
             self.assertEqual(list(page.parent.iterdir()), [page])
+
+    def test_duplicate_states_and_blank_labels_are_rejected(self):
+        region = {
+            "vertices": [{"_id": "a", "name": "Start"}, {"_id": "b", "name": "End"}],
+            "transitions": [{
+                "source": {"$ref": "a"}, "name": "Finish", "target": {"$ref": "b"}
+            }],
+        }
+        root = {"_type": "UMLStateMachine", "name": "OrderLifecycleStateMachine",
+                "regions": [region]}
+        self.assertEqual(lifecycle_rows(root), [("Start", "Finish", "End")])
+        region["vertices"].append({"_id": "a", "name": "Replacement"})
+        with self.assertRaisesRegex(ValueError, "duplicate local"):
+            lifecycle_rows(root)
+        region["vertices"].pop()
+        region["transitions"][0]["name"] = " "
+        with self.assertRaisesRegex(ValueError, "missing a display label"):
+            lifecycle_rows(root)
