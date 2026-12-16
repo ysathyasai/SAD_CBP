@@ -30,14 +30,26 @@ def lifecycle_rows(root):
     if len(regions) != 1 or not regions[0].get("vertices"):
         raise ValueError("expected one nonempty order state region")
     region = regions[0]
-    vertices = {vertex["_id"]: vertex["name"] for vertex in region["vertices"]}
+    vertices = {}
+    for vertex in region["vertices"]:
+        identifier, name = vertex.get("_id"), vertex.get("name")
+        if not isinstance(identifier, str) or not identifier.strip():
+            raise ValueError("order state is missing a local identifier")
+        if identifier in vertices:
+            raise ValueError("duplicate local order state identifier")
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("order state is missing a display name")
+        vertices[identifier] = name
     transitions = region.get("transitions", [])
     if not transitions:
         raise ValueError("order state region has no transitions")
     result = []
     for transition in transitions:
         try:
-            result.append((vertices[transition["source"]["$ref"]], transition["name"],
+            name = transition["name"]
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError("order transition is missing a display label")
+            result.append((vertices[transition["source"]["$ref"]], name,
                            vertices[transition["target"]["$ref"]]))
         except KeyError as exc:
             raise ValueError("order transition is missing a label or local endpoint") from exc
