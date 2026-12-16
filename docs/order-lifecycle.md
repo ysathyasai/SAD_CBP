@@ -20,5 +20,5 @@ a guarantee about how the Java implementation enforces runtime rules.
 After editing the StarUML state chart, regenerate this page from the repository root:
 
 ```sh
-python3 -B scripts/render_order_lifecycle.py > docs/order-lifecycle.md
+python3 -B scripts/render_order_lifecycle.py --write
 ```

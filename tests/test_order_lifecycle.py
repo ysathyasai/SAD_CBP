@@ -1,4 +1,8 @@
 import json
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -23,3 +27,24 @@ class OrderLifecycleExport(unittest.TestCase):
 
     def test_lifecycle_names_do_not_inject_markdown_cells_or_tags(self):
         self.assertEqual(markdown_cell("a|b\n<c>"), r"a\|b \<c\>")
+
+    def test_write_command_preserves_existing_page_on_invalid_model(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory)
+            tool = fixture / "scripts" / "render_order_lifecycle.py"
+            model = fixture / MODEL_PATH
+            page = fixture / "docs" / "order-lifecycle.md"
+            for path in (tool, model, page):
+                path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / "scripts" / tool.name, tool)
+            page.write_text("Existing lifecycle page.\n", encoding="utf-8")
+            model.write_text("{", encoding="utf-8")
+            command = [sys.executable, "-B", str(tool), "--write"]
+            bad = subprocess.run(command, cwd=fixture.parent, capture_output=True, check=False)
+            self.assertEqual(bad.returncode, 1)
+            self.assertEqual(page.read_text(encoding="utf-8"), "Existing lifecycle page.\n")
+            shutil.copyfile(ROOT / MODEL_PATH, model)
+            subprocess.run(command, cwd=fixture.parent, capture_output=True, check=True)
+            self.assertEqual(page.read_text(encoding="utf-8"),
+                             (ROOT / "docs/order-lifecycle.md").read_text(encoding="utf-8"))
+            self.assertEqual(list(page.parent.iterdir()), [page])
