@@ -1,5 +1,6 @@
 """Check the design deck's PowerPoint package, without opening the slides."""
 
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -85,9 +86,14 @@ def count_slides(path):
         return len(targets)
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", nargs="?", type=Path,
+                        help="inspect a draft without replacing the checked-in deck")
+    options = parser.parse_args(argv)
+    path = options.path if options.path is not None else Path(__file__).resolve().parent.parent / DECK
     try:
-        total = count_slides(Path(__file__).resolve().parent.parent / DECK)
+        total = count_slides(path)
     except PresentationCheckError as exc:
         reason = str(exc)
     except FileNotFoundError:

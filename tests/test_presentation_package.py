@@ -1,4 +1,6 @@
 import io
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr
@@ -72,6 +74,17 @@ class PresentationPackage(unittest.TestCase):
                         create_fixture(path, slide_xml=xml)
                     errors = io.StringIO()
                     with patch.object(check_presentation, "DECK", str(path)), redirect_stderr(errors):
-                        self.assertEqual(check_presentation.main(), 1)
+                        self.assertEqual(check_presentation.main([]), 1)
                     self.assertEqual(errors.getvalue(),
                                      f"Presentation package check failed: {reason}.\n")
+
+    def test_cli_can_check_a_draft_without_replacing_the_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Draft slides.pptx"
+            create_fixture(path)
+            original = path.read_bytes()
+            script = ROOT / "scripts" / "check_presentation.py"
+            result = subprocess.run([sys.executable, "-B", str(script), path.name],
+                                    cwd=directory, capture_output=True, text=True, check=True)
+            self.assertIn("1 referenced slides", result.stdout)
+            self.assertEqual(path.read_bytes(), original)
