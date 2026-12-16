@@ -47,14 +47,14 @@ Open a PNG preview or download the matching `.mdj` file to view and edit it in S
 
 | # | Diagram | Editable StarUML file | PNG preview |
 |---|---|---|---|
-| 01 | Use Case | [`diagrams/01_Use_Case_Diagram.mdj`](diagrams/01_Use_Case_Diagram.mdj) | [View](images/01_Use_Case_Diagram.png) |
-| 02 | Activity | [`diagrams/02_Activity_Diagram.mdj`](diagrams/02_Activity_Diagram.mdj) | [View](images/02_Activity_Diagram.png) |
-| 03 | Class | [`diagrams/03_Class_Diagram.mdj`](diagrams/03_Class_Diagram.mdj) | [View](images/03_Class_Diagram.png) |
-| 04 | Sequence | [`diagrams/04_Sequence_Diagram.mdj`](diagrams/04_Sequence_Diagram.mdj) | [View](images/04_Sequence_Diagram.png) |
-| 05 | Communication | [`diagrams/05_Communication_Diagram.mdj`](diagrams/05_Communication_Diagram.mdj) | [View](images/05_Communication_Diagram.png) |
-| 06 | State Chart | [`diagrams/06_State_Chart_Diagram.mdj`](diagrams/06_State_Chart_Diagram.mdj) | [View](images/06_State_Chart_Diagram.png) |
-| 07 | Component | [`diagrams/07_Component_Diagram.mdj`](diagrams/07_Component_Diagram.mdj) | [View](images/07_Component_Diagram.png) |
-| 08 | Deployment | [`diagrams/08_Deployment_Diagram.mdj`](diagrams/08_Deployment_Diagram.mdj) | [View](images/08_Deployment_Diagram.png) |
+| 01 | Use Case | [`diagrams/01_Use_Case_Diagram.mdj`](diagrams/01_Use_Case_Diagram.mdj) | [Use Case preview](images/01_Use_Case_Diagram.png) |
+| 02 | Activity | [`diagrams/02_Activity_Diagram.mdj`](diagrams/02_Activity_Diagram.mdj) | [Activity preview](images/02_Activity_Diagram.png) |
+| 03 | Class | [`diagrams/03_Class_Diagram.mdj`](diagrams/03_Class_Diagram.mdj) | [Class preview](images/03_Class_Diagram.png) |
+| 04 | Sequence | [`diagrams/04_Sequence_Diagram.mdj`](diagrams/04_Sequence_Diagram.mdj) | [Sequence preview](images/04_Sequence_Diagram.png) |
+| 05 | Communication | [`diagrams/05_Communication_Diagram.mdj`](diagrams/05_Communication_Diagram.mdj) | [Communication preview](images/05_Communication_Diagram.png) |
+| 06 | State Chart | [`diagrams/06_State_Chart_Diagram.mdj`](diagrams/06_State_Chart_Diagram.mdj) | [State Chart preview](images/06_State_Chart_Diagram.png) |
+| 07 | Component | [`diagrams/07_Component_Diagram.mdj`](diagrams/07_Component_Diagram.mdj) | [Component preview](images/07_Component_Diagram.png) |
+| 08 | Deployment | [`diagrams/08_Deployment_Diagram.mdj`](diagrams/08_Deployment_Diagram.mdj) | [Deployment preview](images/08_Deployment_Diagram.png) |
 
 ## Open and edit the diagrams
 
