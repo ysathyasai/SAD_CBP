@@ -1,7 +1,9 @@
 """Print a text equivalent of the checked-in order state chart."""
 
+import argparse
 import json
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 MODEL_PATH = Path("diagrams/06_State_Chart_Diagram.mdj")
 MACHINE_NAME = "OrderLifecycleStateMachine"
@@ -70,13 +72,41 @@ def render(root):
         "After editing the StarUML state chart, regenerate this page from the repository root:",
         "",
         "```sh",
-        "python3 -B scripts/render_order_lifecycle.py > docs/order-lifecycle.md",
+        "python3 -B scripts/render_order_lifecycle.py --write",
         "```",
         "",
     ]
     return "\n".join(sections)
 
 
-if __name__ == "__main__":
+def write_markdown(target, content):
+    temporary = None
+    try:
+        with NamedTemporaryFile(dir=target.parent, encoding="utf-8", newline="\n",
+                                prefix=".order-lifecycle-", delete=False, mode="w") as stream:
+            temporary = Path(stream.name)
+            stream.write(content)
+        temporary.replace(target)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true",
+                        help="replace docs/order-lifecycle.md after successful generation")
+    options = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
-    print(render(json.loads((root / MODEL_PATH).read_text(encoding="utf-8"))), end="")
+    try:
+        content = render(json.loads((root / MODEL_PATH).read_text(encoding="utf-8")))
+        if options.write:
+            write_markdown(root / "docs/order-lifecycle.md", content)
+        else:
+            print(content, end="")
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"Lifecycle generation failed ({type(exc).__name__}).\n")
+
+
+if __name__ == "__main__":
+    main()
