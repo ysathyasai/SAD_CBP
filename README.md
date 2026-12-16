@@ -66,10 +66,23 @@ Open a PNG preview or download the matching `.mdj` file to view and edit it in S
 
 ## Verify the diagram bundle
 
-Run from the repository root with Python 3; no packages or StarUML installation are needed for the checks:
+Run these checks from the repository root. Hosted CI uses Python 3.12 on
+Windows Server 2022 and Ubuntu 24.04. No Python packages, PowerPoint, or
+StarUML installation is needed to run them.
+
+**Windows PowerShell**
+
+```powershell
+python -B scripts/check_diagram_bundle.py
+python -B scripts/check_presentation.py
+python -B -m unittest discover -s tests -v
+```
+
+**Linux shell**
 
 ```sh
 python3 -B scripts/check_diagram_bundle.py
+python3 -B scripts/check_presentation.py
 python3 -B -m unittest discover -s tests -v
 ```
 
