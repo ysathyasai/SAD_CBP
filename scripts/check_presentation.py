@@ -18,9 +18,9 @@ MAX_ARCHIVE = 32 * 1024 * 1024
 
 def xml_part(archive, name):
     if archive.getinfo(name).file_size > MAX_XML:
-        raise ValueError("package metadata exceeds size limit")
+        raise ValueError("package XML part exceeds size limit")
     data = archive.read(name)
-    # Parse only the four package metadata entries. No DTDs or entities.
+    # Parse only selected package and slide entries. No DTDs or entities.
     data = data.decode("utf-8-sig")
     if "<!DOCTYPE" in data.upper() or "<!ENTITY" in data.upper():
         raise ValueError("unexpected XML declaration in package metadata")
@@ -71,6 +71,12 @@ def count_slides(path):
             if (link.get("TargetMode") == "External" or not re.fullmatch(r"slides/slide[1-9][0-9]*\.xml", target)
                     or "ppt/" + target not in names or target in targets):
                 raise ValueError("invalid or missing internal slide part")
+            try:
+                slide = xml_part(archive, "ppt/" + target)
+            except (ET.ParseError, UnicodeError) as exc:
+                raise ValueError("referenced slide has invalid XML") from exc
+            if slide.tag != f"{{{P}}}sld":
+                raise ValueError("referenced slide has an unexpected XML root")
             targets.add(target)
         return len(targets)
 
