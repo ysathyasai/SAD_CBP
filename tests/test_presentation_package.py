@@ -8,7 +8,7 @@ from scripts.check_presentation import CONTENT_TYPE, CT, DECK, P, PKG_R, R, coun
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def create_fixture(path, *, slide=True, external=False):
+def create_fixture(path, *, slide=True, external=False, slide_xml=None):
     with ZipFile(path, "w") as deck:
         deck.writestr("[Content_Types].xml", f'<Types xmlns="{CT}"><Override PartName="/ppt/presentation.xml" ContentType="{CONTENT_TYPE}"/></Types>')
         deck.writestr("_rels/.rels", f'<Relationships xmlns="{PKG_R}"><Relationship Id="rA" Type="{R}/officeDocument" Target="ppt/presentation.xml"/></Relationships>')
@@ -16,7 +16,9 @@ def create_fixture(path, *, slide=True, external=False):
         mode = ' TargetMode="External"' if external else ''
         deck.writestr("ppt/_rels/presentation.xml.rels", f'<Relationships xmlns="{PKG_R}"><Relationship Id="rSlide" Type="{R}/slide" Target="slides/slide1.xml"{mode}/></Relationships>')
         if slide:
-            deck.writestr("ppt/slides/slide1.xml", "<fixture/>")
+            if slide_xml is None:
+                slide_xml = f'<p:sld xmlns:p="{P}"><p:cSld /></p:sld>'
+            deck.writestr("ppt/slides/slide1.xml", slide_xml)
 
 
 class PresentationPackage(unittest.TestCase):
@@ -34,6 +36,17 @@ class PresentationPackage(unittest.TestCase):
                 count_slides(path)
             create_fixture(path)
             self.assertEqual(count_slides(path), 1)
+
+    def test_declared_slide_must_be_well_formed_slide_xml(self):
+        for payload, reason in (
+            ("<fixture/>", "unexpected XML root"),
+            (f'<p:sld xmlns:p="{P}">', "invalid XML"),
+        ):
+            with self.subTest(reason=reason), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "fixture.pptx"
+                create_fixture(path, slide_xml=payload)
+                with self.assertRaisesRegex(ValueError, reason):
+                    count_slides(path)
 
     def test_non_powerpoint_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
