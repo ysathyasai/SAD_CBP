@@ -40,6 +40,8 @@ the original 12-slide PowerPoint deck. Run
 `python3 -B scripts/check_presentation.py` to confirm its package and slide
 links are intact without opening the deck. The check verifies the file
 structure, not slide content, rendering, or design accuracy.
+To validate a draft without replacing the original, run
+`python3 -B scripts/check_presentation.py "Draft slides.pptx"`.
 
 ## UML diagrams
 
