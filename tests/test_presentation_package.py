@@ -1,8 +1,12 @@
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import BadZipFile, ZipFile
 
+from scripts import check_presentation
 from scripts.check_presentation import CONTENT_TYPE, CT, DECK, P, PKG_R, R, count_slides
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,3 +58,20 @@ class PresentationPackage(unittest.TestCase):
             path.write_bytes(b"not a PowerPoint file")
             with self.assertRaises(BadZipFile):
                 count_slides(path)
+
+    def test_cli_explains_expected_failure_without_echoing_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "private-filename.pptx"
+            cases = (
+                (None, "presentation file was not found"),
+                ("<fixture/>", "referenced slide has an unexpected XML root"),
+            )
+            for xml, reason in cases:
+                with self.subTest(reason=reason):
+                    if xml is not None:
+                        create_fixture(path, slide_xml=xml)
+                    errors = io.StringIO()
+                    with patch.object(check_presentation, "DECK", str(path)), redirect_stderr(errors):
+                        self.assertEqual(check_presentation.main(), 1)
+                    self.assertEqual(errors.getvalue(),
+                                     f"Presentation package check failed: {reason}.\n")
